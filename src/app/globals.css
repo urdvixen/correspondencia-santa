@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  --font-handwriting: var(--font-caveat), ui-serif, cursive;
+}
+
+@layer base {
+  body {
+    background-color: #fdf8f0;
+    color: #231917;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.borde-postal {
+  background: repeating-linear-gradient(
+    -45deg,
+    #9b1b30 0px,
+    #9b1b30 14px,
+    #fdf8f0 14px,
+    #fdf8f0 22px,
+    #1b4332 22px,
+    #1b4332 36px,
+    #fdf8f0 36px,
+    #fdf8f0 44px
+  );
+}
+
+.postal-sello {
+  background-color: #e6d3b3;
+  background-image: radial-gradient(circle, #ffffff 5px, transparent 5.5px);
+  background-size: 16px 16px;
+  background-position: -8px -8px;
+  padding: 10px;
+}
+
+.estampilla-postal {
+  background-color: #9b1b30;
+  background-image: radial-gradient(circle, #fffdf7 2.5px, transparent 3px);
+  background-size: 10px 10px;
+  background-position: -5px -5px;
+  padding: 5px;
+}
+
+@keyframes vuelo-trineo {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-4px) translateX(4px);
+    opacity: 1;
+  }
+}
+
+.animacion-envio {
+  animation: vuelo-trineo 1.6s ease-in-out infinite;
+}
+
+.nieve-fondo {
+  contain: strict;
+}
+
+@keyframes nieve-caida {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--nieve-opacidad, 0.4);
+  }
+  88% {
+    opacity: var(--nieve-opacidad, 0.4);
+  }
+  100% {
+    transform: translate3d(var(--nieve-deriva, 16px), 108vh, 0);
+    opacity: 0;
+  }
+}
+
+.copo-nieve {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background-color: #b8cade;
+  animation-name: nieve-caida;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animacion-envio {
+    animation: none;
+  }
+
+  .nieve-fondo {
+    display: none;
+  }
+}
