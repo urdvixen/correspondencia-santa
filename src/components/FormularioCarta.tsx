@@ -96,7 +96,7 @@ export function FormularioCarta({
   return (
     <section
       aria-labelledby="titulo-formulario"
-      className="rounded-2xl border border-[#E5D5BE] bg-white p-5 shadow-sm sm:p-7"
+      className="rounded-2xl border-2 border-[#E5D5BE] border-b-4 bg-white p-5 shadow-sm sm:p-7"
     >
       <div className="mb-5 flex items-start justify-between gap-3 border-b border-[#EFE3D0] pb-4">
         <div>
@@ -112,6 +112,11 @@ export function FormularioCarta({
           <p className="mt-1 text-sm text-[#5A463E]">
             Cuéntale a Santa tus deseos y los elfos la llevarán directo al Polo Norte.
           </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 pt-1" aria-hidden="true">
+          <span className="h-3 w-3 rounded-full border border-[#8E1206] bg-[#C91A09]" />
+          <span className="h-3 w-3 rounded-full border border-[#114626] bg-[#1B6B3A]" />
+          <span className="h-3 w-3 rounded-full border border-[#BA8B00] bg-[#F5B800]" />
         </div>
       </div>
 
@@ -212,7 +217,7 @@ export function FormularioCarta({
                 type="button"
                 disabled={enviando}
                 onClick={() => aplicarSugerencia(sugerencia.texto)}
-                className="rounded-full border border-[#1B4332]/25 bg-[#F4F8F5] px-3 py-1.5 text-xs font-medium text-[#1B4332] transition-colors hover:border-[#1B4332] hover:bg-[#1B4332] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#1B4332]/30 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-b-2 border-[#1B4332]/30 bg-[#F4F8F5] px-3 py-1.5 text-xs font-medium text-[#1B4332] transition-all hover:border-[#1B4332] hover:bg-[#1B4332] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#1B4332]/30 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 + {sugerencia.etiqueta}
               </button>
@@ -232,7 +237,7 @@ export function FormularioCarta({
         <button
           type="submit"
           disabled={enviando}
-          className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#9B1B30] px-5 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#821527] focus:outline-none focus:ring-2 focus:ring-[#9B1B30] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#9B1B30]/70"
+          className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#6B0F1E] border-b-4 bg-[#9B1B30] px-5 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:bg-[#821527] focus:outline-none focus:ring-2 focus:ring-[#9B1B30] focus:ring-offset-2 active:translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#9B1B30]/70"
         >
           <svg
             aria-hidden="true"

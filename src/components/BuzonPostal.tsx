@@ -38,7 +38,7 @@ export function BuzonPostal({
   return (
     <section
       aria-labelledby="titulo-buzon"
-      className="flex flex-col rounded-2xl border border-[#E5D5BE] bg-white p-5 shadow-sm sm:p-7"
+      className="flex flex-col rounded-2xl border-2 border-[#E5D5BE] border-b-4 bg-white p-5 shadow-sm sm:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE3D0] pb-4">
         <div>
@@ -65,9 +65,9 @@ export function BuzonPostal({
             aria-selected={pestanaActiva === "postal"}
             aria-controls="panel-postal"
             onClick={() => onCambiarPestana("postal")}
-            className={`flex-1 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors sm:flex-initial ${
+            className={`flex-1 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all active:translate-y-0.5 sm:flex-initial ${
               pestanaActiva === "postal"
-                ? "bg-[#9B1B30] text-white shadow-xs"
+                ? "border-b-2 border-[#6B0F1E] bg-[#9B1B30] text-white shadow-xs"
                 : "text-[#4A3831] hover:text-[#231917]"
             }`}
           >
@@ -81,9 +81,9 @@ export function BuzonPostal({
             aria-selected={pestanaActiva === "recientes"}
             aria-controls="panel-recientes"
             onClick={() => onCambiarPestana("recientes")}
-            className={`flex-1 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors sm:flex-initial ${
+            className={`flex-1 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all active:translate-y-0.5 sm:flex-initial ${
               pestanaActiva === "recientes"
-                ? "bg-[#1B4332] text-white shadow-xs"
+                ? "border-b-2 border-[#0F291E] bg-[#1B4332] text-white shadow-xs"
                 : "text-[#4A3831] hover:text-[#231917]"
             }`}
           >

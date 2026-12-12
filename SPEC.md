@@ -54,6 +54,14 @@ La interfaz principal (`src/app/page.tsx`) se organiza en un diseño responsivo 
 - **Optimizada para celular**: muestra 18 copos suaves en pantallas medianas/grandes y limita la renderización a 10 copos en dispositivos móviles (`hidden sm:block`), con aislamiento de pintura/layout (`contain: strict`) y sin filtros `blur` ni sombras costosas.
 - **Accesibilidad**: respeta `prefers-reduced-motion: reduce`, ocultando la animación por completo cuando el usuario prefiere movimiento reducido.
 
+### Contador para la llegada de Santa (`src/components/ContadorSanta.tsx`)
+- **Cuenta regresiva en tiempo real**: muestra días, horas, minutos y segundos restantes hasta el **25 de diciembre a las 00:00** en la hora local del usuario (si ya pasó Navidad, apunta automáticamente al 25 de diciembre del año siguiente; durante el 25 de diciembre muestra un mensaje festivo especial).
+- **Bloques estilo ladrillo LEGO**: cada unidad se presenta como un ladrillo con *studs* superiores y tipografía numérica `tabular-nums`. El cálculo se inicia en cliente tras el montaje para evitar inconsistencias de hidratación SSR/CSR y mantener la estabilidad visual (CLS = 0).
+
+### Toque visual de temática LEGO
+- **Acentos de bloques en toda la interfaz**: cenefa superior decorativa con *studs* en el encabezado, ícono SVG ligero de ladrillo navideño, tarjetas con relieve inferior (`border-b-4`), detalles de *studs* en los encabezados y botones/chips con respuesta táctil (`active:translate-y-0.5`).
+- **Equilibrio visual**: preserva el contraste WCAG AA+, la legibilidad en celular, la estética realista de sello postal y tipografía manuscrita en `PostalSanta.tsx` y el rendimiento ligero de `NieveFondo.tsx`.
+
 ---
 
 ## 4. Estructura de archivos
@@ -72,6 +80,7 @@ correspondencia-santa/
 │   │   └── page.tsx                 # Interfaz principal en dos paneles
 │   ├── components/
 │   │   ├── BuzonPostal.tsx          # Panel derecho con pestañas "Postal de Santa" y "Cartas recientes"
+│   │   ├── ContadorSanta.tsx        # Cuenta regresiva navideña en bloques estilo LEGO
 │   │   ├── FormularioCarta.tsx      # Panel izquierdo con formulario, contador y chips de sugerencias
 │   │   ├── NieveFondo.tsx           # Animación sutil de nieve en el fondo (CSS puro)
 │   │   └── PostalSanta.tsx          # Tarjeta visual de la postal navideña
@@ -133,6 +142,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
    ```bash
    gcloud auth login
    gcloud config set project TU_PROJECT_ID
+   gcloud billing projects describe TU_PROJECT_ID
    ```
 2. Habilitar los servicios necesarios (si es la primera vez):
    ```bash
@@ -154,6 +164,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 - **Empaquetado `standalone` para Cloud Run**: `next.config.ts` fija `output: "standalone"`, `outputFileTracingRoot` y `turbopack.root` en `process.cwd()`. El `Dockerfile` copia únicamente `.next/standalone`, `.next/static` y `public` en la imagen final `node:22-alpine` ejecutada con el usuario `nextjs` (`UID 1001`).
 - **Nieve en el fondo como Server Component + CSS puro (`src/components/NieveFondo.tsx`)**: en lugar de usar `<canvas>` o bucles en JavaScript (`requestAnimationFrame`), se optó por un arreglo estático determinista renderizado en servidor y animado en CSS con `transform: translate3d(...)`, `opacity` y `contain: strict`. Esto evita trabajo en el hilo principal, reduce la densidad a 10 copos en móvil y respeta `prefers-reduced-motion: reduce` sin afectar el contraste ni la interacción.
 - **Postal realista en CSS puro y firma desacoplada (`src/components/PostalSanta.tsx` y `src/lib/santa.ts`)**: el borde perforado tipo sello postal y la estampilla se construyen con `radial-gradient` en CSS puro (sin imágenes externas ni filtros costosos) y tipografía `Caveat` vía `next/font/google` (`display: "swap"`). Las plantillas en `src/lib/santa.ts` terminan en el saludo de despedida y la firma **"Santa Claus, Polo Norte"** se renderiza de forma dedicada en `PostalSanta.tsx` para evitar duplicaciones y facilitar la futura transición a IA.
+- **Contador con hidratación segura y estética LEGO ligera (`src/components/ContadorSanta.tsx` y `src/app/globals.css`)**: el temporizador inicia con un marcador neutro (`--`) durante el SSR y comienza a actualizarse tras el montaje en el navegador (`setTimeout`/`setInterval`), usando `tabular-nums` para evitar desplazamientos de diseño. Los elementos de temática LEGO se construyen con utilidades CSS puras y SVG mínimos sin dependencias externas ni impacto en el tamaño del bundle.
 
 ---
 
