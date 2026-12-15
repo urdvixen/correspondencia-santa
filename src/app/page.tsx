@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BuzonPostal, type PestanaBuzon } from "@/components/BuzonPostal";
+import { CartelSeBuscaSanta } from "@/components/CartelSeBuscaSanta";
 import { ContadorSanta } from "@/components/ContadorSanta";
 import { FormularioCarta } from "@/components/FormularioCarta";
 import type { CartaRegistro } from "@/lib/santa";
@@ -73,21 +74,33 @@ export default function HomePage() {
       ]);
 
       const payload = (await response.json()) as {
+        respuesta?: string;
         carta?: CartaRegistro;
         error?: string;
       };
 
-      if (!response.ok || !payload.carta) {
+      if (!response.ok || !payload.respuesta) {
         setErrorApi(
           payload.error ?? "No pudimos enviar tu carta. Inténtalo de nuevo."
         );
         return false;
       }
 
-      setPostalActiva(payload.carta);
+      const postalRecibida: CartaRegistro = payload.carta
+        ? { ...payload.carta, respuesta: payload.respuesta }
+        : {
+            id: crypto.randomUUID(),
+            nombre: datos.nombre,
+            ciudad: datos.ciudad,
+            carta: datos.carta,
+            respuesta: payload.respuesta,
+            creadaEn: new Date().toISOString(),
+          };
+
+      setPostalActiva(postalRecibida);
       setCartasRecientes((previas) => [
-        payload.carta as CartaRegistro,
-        ...previas.filter((item) => item.id !== payload.carta?.id),
+        postalRecibida,
+        ...previas.filter((item) => item.id !== postalRecibida.id),
       ]);
       void cargarCartasRecientes();
       return true;
@@ -148,7 +161,19 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9 lg:px-8">
-        <ContadorSanta />
+        <section
+          aria-label="Cuenta regresiva y cartel de Se Busca de Santa"
+          className="mb-6 rounded-2xl border-2 border-[#E2D0B5] border-b-4 bg-white/95 p-4 shadow-sm sm:mb-8 sm:p-6"
+        >
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <ContadorSanta />
+            </div>
+            <div className="flex justify-center border-t border-dashed border-[#E5D5BE] pt-5 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+              <CartelSeBuscaSanta />
+            </div>
+          </div>
+        </section>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">

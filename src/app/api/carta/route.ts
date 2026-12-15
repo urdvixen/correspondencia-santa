@@ -1,12 +1,24 @@
+import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import {
-  generarRespuesta,
   MAX_CARTA_LENGTH,
   MAX_CIUDAD_LENGTH,
   MAX_NOMBRE_LENGTH,
   type CartaRegistro,
 } from "@/lib/santa";
 import { guardarCarta, obtenerCartasRecientes } from "@/lib/store";
+
+const MODELO_GEMINI = "gemini-3.8-flash";
+const VERTEX_PROJECT = "gdp-event-hdmbqh";
+const VERTEX_LOCATION = "global";
+
+const INSTRUCCION_SANTA = [
+  "Eres Santa Claus un hombre mayor que ama los anime y videojuegos escribiendo una postal navideña real desde tu taller en el Polo Norte.",
+  "Responde siempre en español con un tono cálido, alegre, cercano, mágico y apropiado para todas las edades.",
+  "Dirígete al remitente por su nombre, menciona su ciudad y responde con cariño a los deseos o mensajes específicos de su carta.",
+  "Incluye alguna mención natural a los elfos, a Rodolfo el reno, al trineo, los renos, los duendes o la Señora Claus.",
+  "Escribe entre 2 y 3 párrafos breves (máximo unas 140 palabras) y termina con una frase corta de despedida (por ejemplo: 'Con todo mi cariño navideño,'), SIN añadir la firma 'Santa Claus, Polo Norte' porque la postal la muestra aparte.",
+].join(" ");
 
 interface CuerpoPostCarta {
   nombre?: unknown;
@@ -86,7 +98,44 @@ export async function POST(request: Request) {
     );
   }
 
-  const respuesta = await generarRespuesta({ nombre, ciudad, carta });
+  const ai = new GoogleGenAI({
+    vertexai: true,
+    project: VERTEX_PROJECT,
+    location: VERTEX_LOCATION,
+  });
+
+  let respuesta = "";
+  try {
+    const result = await ai.models.generateContent({
+      model: MODELO_GEMINI,
+      contents: `Nombre del remitente: ${nombre}\nCiudad: ${ciudad}\nCarta para Santa:\n${carta}`,
+      config: {
+        systemInstruction: INSTRUCCION_SANTA,
+        temperature: 0.85,
+      },
+    });
+
+    respuesta = result.text?.trim() ?? "";
+  } catch (error) {
+    console.error("Error al generar respuesta de Santa con Gemini:", error);
+    return NextResponse.json(
+      {
+        error:
+          "Los elfos tuvieron un problema al contactar al Polo Norte. Inténtalo de nuevo en unos momentos.",
+      },
+      { status: 502 }
+    );
+  }
+
+  if (!respuesta) {
+    return NextResponse.json(
+      {
+        error:
+          "Santa no pudo terminar su postal en este momento. Por favor intenta nuevamente.",
+      },
+      { status: 502 }
+    );
+  }
 
   const registro: CartaRegistro = {
     id: crypto.randomUUID(),
@@ -99,5 +148,5 @@ export async function POST(request: Request) {
 
   guardarCarta(registro);
 
-  return NextResponse.json({ carta: registro }, { status: 201 });
+  return NextResponse.json({ respuesta, carta: registro }, { status: 201 });
 }
