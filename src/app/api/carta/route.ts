@@ -1,22 +1,29 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
+import { guardarCartaEnFirestore } from "@/lib/firestore";
 import {
+  asignarRarezaAleatoria,
   MAX_CARTA_LENGTH,
   MAX_CIUDAD_LENGTH,
   MAX_NOMBRE_LENGTH,
   type CartaRegistro,
 } from "@/lib/santa";
-import { guardarCarta, obtenerCartasRecientes } from "@/lib/store";
 
 const MODELO_GEMINI = "gemini-3.8-flash";
 const VERTEX_PROJECT = "gdp-event-hdmbqh";
 const VERTEX_LOCATION = "global";
 
+const ai = new GoogleGenAI({
+  vertexai: true,
+  project: VERTEX_PROJECT,
+  location: VERTEX_LOCATION,
+});
+
 const INSTRUCCION_SANTA = [
-  "Eres Santa Claus un hombre mayor que ama los anime y videojuegos escribiendo una postal navideña real desde tu taller en el Polo Norte.",
+  "Eres Santa Claus escribiendo una postal navideña real desde tu taller en el Polo Norte.",
   "Responde siempre en español con un tono cálido, alegre, cercano, mágico y apropiado para todas las edades.",
   "Dirígete al remitente por su nombre, menciona su ciudad y responde con cariño a los deseos o mensajes específicos de su carta.",
-  "Incluye alguna mención natural a los elfos, a Rodolfo el reno, al trineo, los renos, los duendes o la Señora Claus.",
+  "Incluye alguna mención natural a los elfos, a Rodolfo el reno o al trineo.",
   "Escribe entre 2 y 3 párrafos breves (máximo unas 140 palabras) y termina con una frase corta de despedida (por ejemplo: 'Con todo mi cariño navideño,'), SIN añadir la firma 'Santa Claus, Polo Norte' porque la postal la muestra aparte.",
 ].join(" ");
 
@@ -24,19 +31,6 @@ interface CuerpoPostCarta {
   nombre?: unknown;
   ciudad?: unknown;
   carta?: unknown;
-}
-
-export async function GET() {
-  const cartas = obtenerCartasRecientes();
-  return NextResponse.json(
-    { cartas },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    }
-  );
 }
 
 export async function POST(request: Request) {
@@ -98,12 +92,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const ai = new GoogleGenAI({
-    vertexai: true,
-    project: VERTEX_PROJECT,
-    location: VERTEX_LOCATION,
-  });
-
   let respuesta = "";
   try {
     const result = await ai.models.generateContent({
@@ -137,16 +125,29 @@ export async function POST(request: Request) {
     );
   }
 
+  const rareza = asignarRarezaAleatoria();
+  let id = crypto.randomUUID();
+  try {
+    id = await guardarCartaEnFirestore({
+      nombre,
+      ciudad,
+      carta,
+      respuesta,
+      rareza,
+    });
+  } catch (error) {
+    console.error("Error al guardar la carta en Firestore:", error);
+  }
+
   const registro: CartaRegistro = {
-    id: crypto.randomUUID(),
+    id,
     nombre,
     ciudad,
     carta,
     respuesta,
-    creadaEn: new Date().toISOString(),
+    rareza,
+    createdAt: new Date().toISOString(),
   };
-
-  guardarCarta(registro);
 
   return NextResponse.json({ respuesta, carta: registro }, { status: 201 });
 }

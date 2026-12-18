@@ -36,7 +36,7 @@ export function PostalSanta({ carta }: PostalSantaProps) {
                 Para: {carta.nombre} · {carta.ciudad}
               </p>
               <p className="mt-0.5 text-xs text-[#6B5449]">
-                Matasellos oficial · {formatearFecha(carta.creadaEn)}
+                Matasellos oficial · {formatearFecha(carta.createdAt)}
               </p>
             </div>
 
@@ -89,14 +89,16 @@ export function PostalSanta({ carta }: PostalSantaProps) {
             </div>
           </div>
 
-          <div className="mt-5 rounded-lg border border-[#EFE3D0] bg-[#FDF8F0] px-4 py-3">
-            <p className="text-xs font-semibold tracking-wide text-[#5A463E] uppercase">
-              Tu carta enviada
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-[#3E2F29]">
-              “{carta.carta}”
-            </p>
-          </div>
+          {carta.carta ? (
+            <div className="mt-5 rounded-lg border border-[#EFE3D0] bg-[#FDF8F0] px-4 py-3">
+              <p className="text-xs font-semibold tracking-wide text-[#5A463E] uppercase">
+                Tu carta enviada
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-[#3E2F29]">
+                “{carta.carta}”
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <div className="borde-postal h-2.5 w-full" aria-hidden="true" />

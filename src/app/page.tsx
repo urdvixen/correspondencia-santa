@@ -17,7 +17,7 @@ export default function HomePage() {
 
   const cargarCartasRecientes = useCallback(async () => {
     try {
-      const response = await fetch("/api/carta", { cache: "no-store" });
+      const response = await fetch("/api/cartas", { cache: "no-store" });
       if (!response.ok) return;
       const data = (await response.json()) as { cartas?: CartaRegistro[] };
       if (Array.isArray(data.cartas)) {
@@ -33,7 +33,7 @@ export default function HomePage() {
   useEffect(() => {
     let cancelado = false;
 
-    fetch("/api/carta", { cache: "no-store" })
+    fetch("/api/cartas", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { cartas?: CartaRegistro[] } | null) => {
         if (!cancelado && data && Array.isArray(data.cartas)) {
@@ -94,7 +94,7 @@ export default function HomePage() {
             ciudad: datos.ciudad,
             carta: datos.carta,
             respuesta: payload.respuesta,
-            creadaEn: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
           };
 
       setPostalActiva(postalRecibida);

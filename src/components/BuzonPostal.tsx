@@ -1,7 +1,15 @@
 "use client";
 
-import type { CartaRegistro } from "@/lib/santa";
+import type { CartaRegistro, RarezaCarta } from "@/lib/santa";
 import { PostalSanta } from "./PostalSanta";
+
+const ESTILOS_RAREZA: Record<RarezaCarta, string> = {
+  Comun: "border-[#D5C7B6] bg-[#F1ECE4] text-[#4A3B32]",
+  Rara: "border-[#9BC2F5] bg-[#E8F1FD] text-[#004499]",
+  Súper: "border-[#86D3A5] bg-[#E6F6EC] text-[#14532D]",
+  Ultra: "border-[#EAB308] bg-[#FEF3C7] text-[#78350F]",
+  Secreta: "border-[#C084FC] bg-[#F3E8FF] text-[#581C87]",
+};
 
 export type PestanaBuzon = "postal" | "recientes";
 
@@ -190,14 +198,23 @@ export function BuzonPostal({
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <p className="font-serif text-base font-bold text-[#231917]">
-                            {item.nombre}
-                            <span className="ml-2 text-sm font-normal text-[#5A463E]">
-                              · {item.ciudad}
-                            </span>
-                          </p>
-                          <p className="text-xs text-[#705B50]">
-                            {formatearHora(item.creadaEn)}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-serif text-base font-bold text-[#231917]">
+                              {item.nombre}
+                              <span className="ml-2 text-sm font-normal text-[#5A463E]">
+                                · {item.ciudad}
+                              </span>
+                            </p>
+                            {item.rareza ? (
+                              <span
+                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${ESTILOS_RAREZA[item.rareza]}`}
+                              >
+                                Rareza: {item.rareza}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-0.5 text-xs text-[#705B50]">
+                            {formatearHora(item.createdAt)}
                           </p>
                         </div>
 
@@ -210,8 +227,8 @@ export function BuzonPostal({
                         </button>
                       </div>
 
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#3B2E28]">
-                        “{item.carta}”
+                      <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[#3B2E28]">
+                        {item.respuesta}
                       </p>
                     </li>
                   );

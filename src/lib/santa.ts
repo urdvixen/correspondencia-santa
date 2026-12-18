@@ -2,6 +2,21 @@ export const MAX_CARTA_LENGTH = 500;
 export const MAX_NOMBRE_LENGTH = 80;
 export const MAX_CIUDAD_LENGTH = 80;
 
+export const RAREZAS_CARTA = [
+  "Comun",
+  "Rara",
+  "Súper",
+  "Ultra",
+  "Secreta",
+] as const;
+
+export type RarezaCarta = (typeof RAREZAS_CARTA)[number];
+
+export function asignarRarezaAleatoria(): RarezaCarta {
+  const indice = Math.floor(Math.random() * RAREZAS_CARTA.length);
+  return RAREZAS_CARTA[indice];
+}
+
 export interface CartaInput {
   nombre: string;
   ciudad: string;
@@ -12,9 +27,19 @@ export interface CartaRegistro {
   id: string;
   nombre: string;
   ciudad: string;
-  carta: string;
+  carta?: string;
   respuesta: string;
-  creadaEn: string;
+  rareza?: RarezaCarta;
+  createdAt: string;
+}
+
+export interface CartaReciente {
+  id: string;
+  nombre: string;
+  ciudad: string;
+  respuesta: string;
+  rareza?: RarezaCarta;
+  createdAt: string;
 }
 
 type PlantillaSanta = (datos: {
